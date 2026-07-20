@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Balanced Routine - Daily Tracker</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display for Serifs, Inter for Sans-Serif -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FAF8F5; /* Warm linen tone */
+        }
+        .font-serif {
+            font-family: 'Playfair Display', serif;
+        }
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1ECE6;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C4BCAE;
+            border-radius: 3px;
+        }
+        /* Smooth scale transition for checklists */
+        .checkbox-container input:checked + div {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+        /* Smooth height transition for timeline */
+        .timeline-card {
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="text-stone-800 min-h-screen pb-16">
+
+    <div class="max-w-6xl mx-auto px-4 pt-8 md:pt-12">
+        
+        <header class="bg-white border border-stone-200 rounded-3xl p-6 md:p-8 shadow-sm mb-6 relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-32 h-32 bg-[#7D9B82]/10 rounded-full blur-2xl -mr-8 -mt-8"></div>
+            <div class="absolute bottom-0 left-0 w-48 h-48 bg-[#7BA4B8]/10 rounded-full blur-3xl -ml-16 -mb-16"></div>
+
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between relative z-10 gap-6">
+                <div>
+                    <span class="text-xs uppercase font-semibold tracking-[0.2em] text-[#7D9B82]">A Shared Partnership Framework</span>
+                    <h1 class="text-3xl md:text-4xl font-bold font-serif text-stone-900 mt-1 mb-2">The Balanced Routine</h1>
+                    <p class="text-sm text-stone-500 max-w-xl">
+                        Optimize focus, cultivate positive morning habits, and enforce vital wind-down blocks together. Plan in silence, execute with focus, rest with intent.
+                    </p>
+                </div>
+                <div class="bg-stone-50 border border-stone-200 rounded-2xl p-4 flex items-center gap-4 shadow-inner min-w-[220px]">
+                    <div class="bg-stone-800 text-white rounded-xl p-3 flex items-center justify-center">
+                        <i class="fa-regular fa-clock text-xl animate-pulse text-[#D4B46A]"></i>
+                    </div>
+                    <div>
+                        <div class="text-xs font-semibold tracking-wider text-stone-400 uppercase">Live Clock</div>
+                        <div id="live-time" class="text-lg font-bold text-stone-800 tracking-wide">--:--:-- --</div>
+                        <div id="live-date" class="text-xs text-[#7D9B82] font-semibold">---, --- --, ----</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <section class="mb-8">
+            <div class="bg-white border border-stone-200 rounded-2xl p-2.5 shadow-sm flex flex-wrap justify-between items-center gap-2">
+                <div class="flex flex-wrap gap-1 w-full md:w-auto">
+                    <button onclick="switchDay('Monday')" id="btn-Monday" class="day-tab flex-1 md:flex-initial px-5 py-3 rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-calendar-day text-xs"></i> Monday
+                    </button>
+                    <button onclick="switchDay('Tuesday')" id="btn-Tuesday" class="day-tab flex-1 md:flex-initial px-5 py-3 rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-bolt text-xs"></i> Tuesday
+                    </button>
+                    <button onclick="switchDay('Wednesday')" id="btn-Wednesday" class="day-tab flex-1 md:flex-initial px-5 py-3 rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-circle-nodes text-xs"></i> Wednesday
+                    </button>
+                    <button onclick="switchDay('Thursday')" id="btn-Thursday" class="day-tab flex-1 md:flex-initial px-5 py-3 rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-sliders text-xs"></i> Thursday
+                    </button>
+                    <button onclick="switchDay('Friday')" id="btn-Friday" class="day-tab flex-1 md:flex-initial px-5 py-3 rounded-xl font-semibold text-sm transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-circle-check text-xs"></i> Friday
+                    </button>
+                </div>
+                <div class="w-full md:w-auto flex items-center justify-between md:justify-end gap-3 px-3 py-1 border-t md:border-t-0 border-stone-100 pt-2 md:pt-0">
+                    <span id="weekend-badge" class="hidden text-xs bg-[#7D9B82]/20 text-[#4D6351] font-semibold px-2.5 py-1 rounded-full"><i class="fa-solid fa-umbrella-beach"></i> Weekend Rest</span>
+                    <button onclick="resetCurrentDay()" class="text-xs text-stone-400 hover:text-stone-600 font-semibold flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-arrow-rotate-left"></i> Reset Day Checklist
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <div id="day-theme-card" class="bg-gradient-to-r from-stone-800 to-stone-900 text-stone-100 border border-stone-700 rounded-3xl p-6 md:p-8 shadow-md mb-8 relative overflow-hidden transition-all">
+            <div class="absolute right-0 bottom-0 opacity-10 pointer-events-none transform translate-y-4 translate-x-4">
+                <i class="fa-solid fa-mountain text-9xl"></i>
+            </div>
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
+                <div class="max-w-2xl">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span id="theme-day-tag" class="text-xs tracking-widest font-bold uppercase text-[#D4B46A]">MONDAY WORK FOCUS</span>
+                        <div class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></div>
+                    </div>
+                    <h2 id="theme-title" class="text-2xl md:text-3xl font-serif font-bold text-white mb-2">Strategy & Organization</h2>
+                    <p id="theme-desc" class="text-sm text-stone-300 leading-relaxed">
+                        Set the tone for the week. Use Deep Work hours for high-level planning, outlining weekly goals, and tackling the most daunting project on your list.
+                    </p>
+                </div>
+                <div class="flex flex-col items-center md:items-end gap-1.5">
+                    <span class="text-xs uppercase font-semibold text-stone-400">Routine Progress</span>
+                    <div class="flex items-center gap-3">
+                        <div class="w-36 bg-stone-700 rounded-full h-2.5 overflow-hidden">
+                            <div id="overall-progress-bar" class="bg-[#7D9B82] h-full transition-all duration-500 rounded-full" style="width: 0%"></div>
+                        </div>
+                        <span id="overall-progress-text" class="text-lg font-bold text-white">0%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Left Column: The Interactive First Hour & Shared Notes -->
+            <div class="lg:col-span-5 space-y-8">
+                
+                <div class="bg-white border border-stone-200 rounded-3xl shadow-sm overflow-hidden">
+                    <div class="bg-stone-50 border-b border-stone-200 px-6 py-5 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-[#7BA4B8]/10 text-[#7BA4B8] flex items-center justify-center">
+                                <i class="fa-solid fa-mug-hot text-lg"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-serif font-bold text-lg text-stone-900">The First Hour Checklist</h3>
+                                <p class="text-xs text-stone-400">Essential 6:00 AM - 7:00 AM Habit Stacking</p>
+                            </div>
+                        </div>
+                        <span id="morning-micro-progress" class="text-xs font-semibold px-2.5 py-1 bg-stone-100 text-stone-600 rounded-full">0/9</span>
+                    </div>
+                    
+                    <div class="p-6 space-y-6">
+                        <p class="text-xs text-stone-500 leading-relaxed italic">
+                            "The way you spend your first hour dictates your energy for the rest of the day. Complete these phases consecutively to set up a winning trajectory."
+                        </p>
+                        
+                        <div class="border-l-4 border-[#7BA4B8] pl-4 py-1">
+                            <h4 class="text-xs uppercase tracking-wider font-bold text-stone-400 mb-3 flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-[#7BA4B8]"></span> Phase 1: Mind Reset (6:00 AM - 6:20 AM)
+                            </h4>
+                            <div class="space-y-2.5">
+                                <label class="checkbox-container flex items-start gap-3 cursor-pointer group">
+                                    <input type="checkbox" onchange="toggleMorningTask('m1')" id="chk-m1" class="mt-1 h-4.5 w-4.5 rounded border-stone-300 text-[#7BA4B8] focus:ring-[#7BA4B8]">
+                                    <div class="text-sm text-stone-600 group-hover:text-stone-900 transition">Hydrate with a glass of water & state a powerful positive affirmation</div>
+                                </label>
+                                <label class="checkbox-container flex items-start gap-3 cursor-pointer group">
+                                    <input type="checkbox" onchange="toggleMorningTask('m2')" id="chk-m2" class="mt-1 h-4.5 w-4.5 rounded border-stone-300 text-[#7BA4B8] focus:ring-[#7BA4B8]">
+                                    <div class="text-sm text-stone-600 group-hover:text-stone-900 transition">10 Minutes Quiet Mindfulness/Meditation</div>
+                                </label>
+                                <label class="checkbox-container flex items-start gap-3 cursor-pointer group">
+                                    <input type="checkbox" onchange="toggleMorningTask('m3')" id="chk-m3" class="mt-1 h-4.5 w-4.5 rounded border-stone-300 text-[#7BA4B8] focus:ring-[#7BA4B8]">
+                                    <div class="text-sm text-stone-600 group-hover:text-stone-900 transition">5 Minutes Gratitude Journaling (Write 3 items)</div>
+                                </label>
+                                <label class="checkbox-container flex items-start gap-3 cursor-pointer group">
+                                    <input type="checkbox" onchange="toggleMorningTask('m4')" id="chk-m4" class="mt-1 h-4.5 w-4.5 rounded border-stone-300 text-[#7BA4B8] focus:ring-[#7BA4B8]">
+                                    <div class="text-sm text-stone-600 group-hover:text-stone-900 transition">5 Minutes Intentional Visualization of the day's goals</div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="border-l-4 border-[#7D9B82] pl-4 py-1">
+                            <h4 class="text-xs uppercase tracking-wider font-bold text-stone-400 mb-3 flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-[#7D9B82]"></span> Phase 2: Body Activation (6:20 AM - 6:50 AM)
+                            </h4>
+                            <div class="space-y-2.5">
+                                <label class="checkbox-container flex items-start gap-3 cursor-pointer group">
+                                    <input type="checkbox" onchange="toggleMorningTask('m5')" id="chk-m5" class="mt-1 h-4.5 w-4.5 rounded border-stone-300 text-[#7D9B82] focus:ring-[#7D9B82]">
+                                    <div class="text-sm text-stone-600 group-hover:text-stone-900 transition">5 Minutes Energizing Breathwork</div>
+                                </label>
+                                <label class="checkbox-container flex items-start gap-3 cursor-pointer group">
+                                    <input type="checkbox" onchange="toggleMorningTask('m6')" id="chk-m6" class="mt-1 h-4.5 w-4.5 rounded border-stone-300 text-[#7D9B82] focus:ring-[#7D9B82]">
+                                    <div class="text-sm text-stone-600 group-hover:text-stone-900 transition">20 Minutes Physical Workout / Stretch / Yoga</div>
+                                </label>
+                                <label class="checkbox-container flex items-start gap-3 cursor-pointer group">
+                                    <input type="checkbox" onchange="toggleMorningTask('m7')" id="chk-m7" class="mt-1 h-4.5 w-4.5 rounded border-stone-300 text-[#7D9B82] focus:ring-[#7D9B82]">
+                                    <div class="text-sm text-stone-600 group-hover:text-stone-900 transition">Quick morning shower (Finish with 30s cold blast)</div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="border-l-4 border-[#D4B46A] pl-4 py-1">
+                            <h4 class="text-xs uppercase tracking-wider font-bold text-stone-400 mb-3 flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-[#D4B46A]"></span> Phase 3: Daily Planning (6:50 AM - 7:00 AM)
+                            </h4>
+                            <div class="space-y-2.5">
+                                <label class="checkbox-container flex items-start gap-3 cursor-pointer group">
+                                    <input type="checkbox" onchange="toggleMorningTask('m8')" id="chk-m8" class="mt-1 h-4.5 w-4.5 rounded border-stone-300 text-[#D4B46A] focus:ring-[#D4B46A]">
+                                    <div class="text-sm text-stone-600 group-hover:text-stone-900 transition">Write down the Top 3 Priorities on a physical Post-it</div>
+                                </label>
+                                <label class="checkbox-container flex items-start gap-3 cursor-pointer group">
+                                    <input type="checkbox" onchange="toggleMorningTask('m9')" id="chk-m9" class="mt-1 h-4.5 w-4.5 rounded border-stone-300 text-[#D4B46A] focus:ring-[#D4B46A]">
+                                    <div class="text-sm text-stone-600 group-hover:text-stone-900 transition">Review schedule calendar & block deep work slots</div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white border border-stone-200 rounded-3xl p-6 shadow-sm relative overflow-hidden">
+                    <div class="absolute -top-12 -right-12 w-24 h-24 bg-[#E29B76]/10 rounded-full blur-xl"></div>
+                    
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-heart text-[#C47C62] text-sm animate-beat"></i>
+                            <h3 class="font-serif font-bold text-lg text-stone-900">Shared Notes & Encouragements</h3>
+                        </div>
+                        <span class="text-[10px] uppercase bg-stone-100 text-stone-500 font-bold px-2 py-0.5 rounded-full">Auto-saves</span>
+                    </div>
+                    <textarea id="couples-notepad" oninput="saveNote()" placeholder="Write custom goals, lunch plans, or supportive words to each other here..." class="w-full h-32 p-3.5 text-sm bg-stone-50/50 border border-stone-200 rounded-xl focus:outline-none focus:ring-1 focus:ring-[#7D9B82] focus:border-[#7D9B82] placeholder-stone-400 text-stone-700 leading-relaxed resize-none"></textarea>
+                    <p class="text-[11px] text-stone-400 mt-2 flex items-center gap-1.5 justify-end">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Locally saved to your device.
+                    </p>
+                </div>
+            </div>
+
+            <div class="lg:col-span-7">
+                <div class="bg-white border border-stone-200 rounded-3xl p-6 md:p-8 shadow-sm h-full">
+                    <div class="flex items-center justify-between mb-6 border-b border-stone-100 pb-4">
+                        <div>
+                            <h3 class="font-serif font-bold text-xl text-stone-900">Daily Timeline</h3>
+                            <p class="text-xs text-stone-400">Auto-highlights current schedule block based on time of day</p>
+                        </div>
+                        <div class="flex items-center gap-2 text-xs font-semibold text-stone-500 bg-stone-50 border border-stone-100 rounded-full px-3 py-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                            Live Sync Active
+                        </div>
+                    </div>
+
+                    <!-- Timeline Container for dynamic injection -->
+                    <div id="timeline-container" class="space-y-4 relative pl-2">
+                        <div class="absolute left-[2.2rem] top-4 bottom-4 w-[2px] bg-stone-100 pointer-events-none"></div>
+                        <!-- Dynamic content goes here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="success-overlay" class="fixed inset-0 bg-stone-950/80 backdrop-blur-sm hidden flex items-center justify-center z-50 p-4 transition-all">
+        <div class="bg-white border border-stone-200 rounded-3xl p-8 max-w-md w-full text-center shadow-2xl relative overflow-hidden transform scale-95 transition-all">
+            <div class="absolute -top-12 -left-12 w-28 h-28 bg-[#7D9B82]/20 rounded-full blur-xl"></div>
+            <div class="absolute -bottom-12 -right-12 w-28 h-28 bg-[#D4B46A]/20 rounded-full blur-xl"></div>
+            
+            <div class="w-16 h-16 bg-[#7D9B82]/10 text-[#7D9B82] rounded-full flex items-center justify-center mx-auto mb-5 text-3xl">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            
+            <h3 class="text-2xl font-serif font-bold text-stone-900 mb-2">Routine Fully Accomplished!</h3>
+            <p id="celebration-message" class="text-sm text-stone-500 mb-6">
+                Tremendous achievement! You have successfully completed all core habits and work blocks for today. Celebrate the discipline, and transition to a peaceful evening.
+            </p>
+            
+            <button onclick="dismissCelebration()" class="w-full bg-[#7D9B82] hover:bg-[#68826D] text-white font-semibold py-3 px-6 rounded-xl shadow-md transition-all">
+                Wonderful, back to dashboard
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Define Day Focuses metadata based on generated PDF
+        const dayFocuses = {
+            Monday: { 
+                title: "Strategy & Organization Focus", 
+                desc: "Set the tone for the week. Use Deep Work hours for high-level planning, outlining weekly goals, and tackling the most daunting project on your list." 
+            },
+            Tuesday: { 
+                title: "Execution & Momentum Focus", 
+                desc: "Head-down execution day. This is the day to be highly productive. Minimize meetings if possible and focus strictly on creating and doing." 
+            },
+            Wednesday: { 
+                title: "Connection & Collaboration Focus", 
+                desc: "Mid-week sync. Focus heavily on team check-ins, client calls, responding to long-standing requests, and unblocking others." 
+            },
+            Thursday: { 
+                title: "Optimization & Admin Focus", 
+                desc: "Clear out the backlog. Focus on operational tasks, organizing systems, catching up on emails, and finalizing small, lingering to-dos." 
+            },
+            Friday: { 
+                title: "Review & Recharge Focus", 
+                desc: "Finish up the week's essentials. Spend the afternoon reviewing weekly wins/losses, setting next week's calendar, and transitioning into the weekend." 
+            },
+            Weekend: {
+                title: "Weekend Off - Rest & Disconnect",
+                desc: "Weekends off! Fully unplug from professional responsibilities. Dedicate quality time to rest, family adventures, hobbies, and mutual energy restoration."
+            }
+        };
+
+        // Master Schedule Timeline Definition
+        const scheduleTimeline = [
+            { id: "t1", startTimeHour: 6,  endTimeHour: 8,  time: "6:00 AM - 8:00 AM",   title: "Morning Routine (Mindset, Body, Prep)", desc: "Hydration, mindfulness, movement, cold shower, planning, and a nutritious breakfast.", icon: "fa-solid fa-mug-hot", color: "#7D9B82", bg: "#7D9B82/10" },
+            { id: "t2", startTimeHour: 8,  endTimeHour: 10, time: "8:00 AM - 10:00 AM",  title: "Deep Work & High-Impact Projects", desc: "Tackle your hardest, most critical tasks while your brain is fresh. Strictly distraction-free.", icon: "fa-solid fa-shield-halved", color: "#C47C62", bg: "#C47C62/10" },
+            { id: "t3", startTimeHour: 10, endTimeHour: 12, time: "10:00 AM - 12:00 PM", title: "Focused Execution", desc: "Write, strategist, create, or process major deliverables. Maintain morning momentum.", icon: "fa-solid fa-bullseye", color: "#7BA4B8", bg: "#7BA4B8/10" },
+            { id: "t4", startTimeHour: 12, endTimeHour: 13, time: "12:00 PM - 1:00 PM",  title: "Lunch & Recharge", desc: "Step away from workspace entirely. Eat healthy meal, quick walk, refresh.", icon: "fa-solid fa-utensils", color: "#D4B46A", bg: "#D4B46A/10" },
+            { id: "t5", startTimeHour: 13, endTimeHour: 15, time: "1:00 PM - 3:00 PM",   title: "Collaboration & Meetings", desc: "Sync with colleagues, attend meetings. Lower-energy time for interpersonal work.", icon: "fa-solid fa-users", color: "#E29B76", bg: "#E29B76/10" },
+            { id: "t6", startTimeHour: 15, endTimeHour: 16.5, time: "3:00 PM - 4:30 PM",  title: "Admin, Emails & Operational Tasks", desc: "Respond to emails, organize files, clear inbox, handle lower-impact execution tasks.", icon: "fa-solid fa-box-open", color: "#7D9B82", bg: "#7D9B82/10" },
+            { id: "t7", startTimeHour: 16.5, endTimeHour: 17, time: "4:30 PM - 5:00 PM",  title: "End-of-Day Review & Wrap-Up", desc: "Review accomplishments, write tomorrow's top 3, organize physical/digital workspace.", icon: "fa-solid fa-receipt", color: "#C47C62", bg: "#C47C62/10" },
+            { id: "t8", startTimeHour: 17, endTimeHour: 20, time: "5:00 PM - 8:00 PM",   title: "Transition, Dinner & Personal Time", desc: "Disconnect fully. Transition mentally to personal life, enjoy dinner, quality time.", icon: "fa-solid fa-house-chimney-heart", color: "#7BA4B8", bg: "#7BA4B8/10" },
+            { id: "t9", startTimeHour: 20, endTimeHour: 22, time: "8:00 PM - 10:00 PM",  title: "Wind Down & Sleep Prep", desc: "Read, stretch, calming music. Turn off screens an hour before bed. Lights out at 10.", icon: "fa-solid fa-moon", color: "#D4B46A", bg: "#D4B46A/10" }
+        ];
+
+        // Core App State variables
+        let selectedDay = "Monday";
+        let routineState = {};
+
+        window.onload = function() {
+            initApp();
+            // Start clock cycle
+            updateClock();
+            setInterval(updateClock, 1000);
+            // Highlight current block according to real world clock
+            highlightCurrentTimeSlot();
+            setInterval(highlightCurrentTimeSlot, 60000); // refresh every minute
+        };
+
+        function initApp() {
+            // Determine active real day of the week
+            const currentDayNumber = new Date().getDay(); // 0 = Sun, 1 = Mon, ..., 6 = Sat
+            const weekdaysMap = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+            const realToday = weekdaysMap[currentDayNumber];
+            
+            // Default to real day if weekday, otherwise default to Monday
+            if (realToday !== "Saturday" && realToday !== "Sunday") {
+                selectedDay = realToday;
+            } else {
+                selectedDay = "Monday";
+                document.getElementById("weekend-badge").classList.remove("hidden");
+            }
+
+            // Load saved state from Local Storage
+            const savedState = localStorage.getItem("balanced_routine_tracker_v1");
+            if (savedState) {
+                routineState = JSON.parse(savedState);
+            } else {
+                routineState = {
+                    Monday: { timeline: {}, morning: {} },
+                    Tuesday: { timeline: {}, morning: {} },
+                    Wednesday: { timeline: {}, morning: {} },
+                    Thursday: { timeline: {}, morning: {} },
+                    Friday: { timeline: {}, morning: {} },
+                    notes: ""
+                };
+            }
+
+            // Populate shared notepad
+            document.getElementById("couples-notepad").value = routineState.notes || "";
+
+            switchDay(selectedDay);
+        }
+
+        function updateClock() {
+            const now = new Date();
+            let hours = now.getHours();
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            
+            hours = hours % 12;
+            hours = hours ? hours : 12; // conversion of hour '0' to '12'
+            const formattedTime = `${hours}:${minutes}:${seconds} ${ampm}`;
+            
+            document.getElementById("live-time").textContent = formattedTime;
+            
+            // Format Date
+            const options = { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' };
+            document.getElementById("live-date").textContent = now.toLocaleDateString('en-US', options);
+        }
+
+        function highlightCurrentTimeSlot() {
+            const now = new Date();
+            const hours = now.getHours();
+            const minutes = now.getMinutes();
+            const currentDecimalHour = hours + (minutes / 60);
+
+            // Remove previous active state styling on all
+            document.querySelectorAll(".timeline-card").forEach(card => {
+                card.classList.remove("border-stone-400", "shadow-md", "bg-stone-50/70", "ring-1", "ring-stone-300");
+                const activeTag = card.querySelector(".active-tag");
+                if (activeTag) activeTag.classList.add("hidden");
+            });
+
+            // Iterate and identify active block
+            for (let i = 0; i < scheduleTimeline.length; i++) {
+                const block = scheduleTimeline[i];
+                if (currentDecimalHour >= block.startTimeHour && currentDecimalHour < block.endTimeHour) {
+                    const activeElement = document.getElementById(`card-${block.id}`);
+                    if (activeElement) {
+                        activeElement.classList.add("border-stone-400", "shadow-md", "bg-stone-50/70", "ring-1", "ring-stone-300");
+                        const activeTag = activeElement.querySelector(".active-tag");
+                        if (activeTag) activeTag.classList.remove("hidden");
+                        
+                        // Optional: Scroll to active item on load
+                        // activeElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                    break; // stop evaluation once match is found
+                }
+            }
+        }
+
+        function switchDay(dayName) {
+            selectedDay = dayName;
+
+            // Adjust Tab Visual States
+            document.querySelectorAll(".day-tab").forEach(tab => {
+                tab.classList.remove("bg-stone-800", "text-white", "shadow-sm");
+                tab.classList.add("text-stone-500", "hover:text-stone-800", "hover:bg-stone-100");
+            });
+            const activeTab = document.getElementById(`btn-${dayName}`);
+            if (activeTab) {
+                activeTab.classList.remove("text-stone-500", "hover:text-stone-800", "hover:bg-stone-100");
+                activeTab.classList.add("bg-stone-800", "text-white", "shadow-sm");
+            }
+
+            // Adjust Day Focus Metadata Card
+            const currentFocus = dayFocuses[dayName];
+            document.getElementById("theme-day-tag").textContent = `${dayName.toUpperCase()} FOCUS`;
+            document.getElementById("theme-title").textContent = currentFocus.title;
+            document.getElementById("theme-desc").textContent = currentFocus.desc;
+
+            // Render active day elements
+            renderTimeline();
+            loadCheckboxes();
+            updateProgress();
+            highlightCurrentTimeSlot();
+        }
+
+        function renderTimeline() {
+            const container = document.getElementById("timeline-container");
+            container.innerHTML = `<div class="absolute left-[2.2rem] top-4 bottom-4 w-[2px] bg-stone-100 pointer-events-none"></div>`;
+
+            scheduleTimeline.forEach(block => {
+                const isChecked = routineState[selectedDay]?.timeline[block.id] || false;
+                
+                const cardHTML = `
+                    <div id="card-${block.id}" class="timeline-card bg-white border border-stone-200 rounded-2xl p-4 md:p-5 flex gap-4 transition-all duration-300 relative">
+                        <!-- Checkbox and Icon column -->
+                        <div class="flex flex-col items-center justify-start pt-1.5 relative z-10">
+                            <label class="relative flex items-center justify-center cursor-pointer mb-3">
+                                <input type="checkbox" onchange="toggleTimelineTask('${block.id}')" id="chk-tl-${block.id}" ${isChecked ? 'checked' : ''} class="peer h-7 w-7 rounded-lg border-2 border-stone-300 text-stone-800 focus:ring-0 cursor-pointer transition">
+                                <i class="fa-solid fa-check text-xs text-white opacity-0 peer-checked:opacity-100 absolute pointer-events-none"></i>
+                            </label>
+                            <div class="w-8 h-8 rounded-full flex items-center justify-center text-sm" style="color: ${block.color}; background-color: ${block.color}15">
+                                <i class="${block.icon}"></i>
+                            </div>
+                        </div>
+
+                        <!-- Details Column -->
+                        <div class="flex-1 min-w-0 pr-4">
+                            <div class="flex flex-wrap items-center gap-2 mb-1">
+                                <span class="text-xs font-bold uppercase tracking-wider text-stone-400 font-mono">${block.time}</span>
+                                <span class="active-tag hidden text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
+                                    <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-ping"></span> Active Now
+                                </span>
+                            </div>
+                            <h4 class="font-serif font-bold text-base text-stone-900 mb-1 leading-snug">${block.title}</h4>
+                            <p class="text-xs md:text-sm text-stone-500 leading-relaxed">${block.desc}</p>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += cardHTML;
+            });
+        }
+
+        function loadCheckboxes() {
+            // Load Morning checks
+            for (let i = 1; i <= 9; i++) {
+                const element = document.getElementById(`chk-m${i}`);
+                if (element) {
+                    element.checked = routineState[selectedDay]?.morning[`m${i}`] || false;
+                }
+            }
+        }
+
+        // Morning Checklist toggle handlers
+        function toggleMorningTask(taskId) {
+            if (!routineState[selectedDay]) {
+                routineState[selectedDay] = { timeline: {}, morning: {} };
+            }
+            if (!routineState[selectedDay].morning) {
+                routineState[selectedDay].morning = {};
+            }
+            
+            routineState[selectedDay].morning[taskId] = document.getElementById(`chk-${taskId}`).checked;
+            saveStateToStorage();
+            updateProgress();
+        }
+
+        // Timeline Checkbox toggle handlers
+        function toggleTimelineTask(blockId) {
+            if (!routineState[selectedDay]) {
+                routineState[selectedDay] = { timeline: {}, morning: {} };
+            }
+            if (!routineState[selectedDay].timeline) {
+                routineState[selectedDay].timeline = {};
+            }
+
+            routineState[selectedDay].timeline[blockId] = document.getElementById(`chk-tl-${blockId}`).checked;
+            saveStateToStorage();
+            updateProgress();
+        }
+
+        // Save customized Note state
+        function saveNote() {
+            routineState.notes = document.getElementById("couples-notepad").value;
+            saveStateToStorage();
+        }
+
+        // Persist local state
+        function saveStateToStorage() {
+            localStorage.setItem("balanced_routine_tracker_v1", JSON.stringify(routineState));
+        }
+
+        function updateProgress() {
+            // Calculations for current selected day
+            const timelineTotal = scheduleTimeline.length;
+            const morningTotal = 9; // 9 morning microtasks
+            
+            let timelineCompleted = 0;
+            let morningCompleted = 0;
+
+            if (routineState[selectedDay]) {
+                if (routineState[selectedDay].timeline) {
+                    Object.values(routineState[selectedDay].timeline).forEach(v => { if (v) timelineCompleted++; });
+                }
+                if (routineState[selectedDay].morning) {
+                    Object.values(routineState[selectedDay].morning).forEach(v => { if (v) morningCompleted++; });
+                }
+            }
+
+            // Morning micro-progress text update
+            document.getElementById("morning-micro-progress").textContent = `${morningCompleted}/${morningTotal} Done`;
+
+            // Calculate overall percentage
+            const totalTasks = timelineTotal + morningTotal;
+            const completedTasks = timelineCompleted + morningCompleted;
+            const percentage = Math.round((completedTasks / totalTasks) * 100);
+
+            // Animate Progress bar and value indicators
+            document.getElementById("overall-progress-bar").style.width = `${percentage}%`;
+            document.getElementById("overall-progress-text").textContent = `${percentage}%`;
+
+            // Check for fully achieved 100% threshold
+            if (percentage === 100) {
+                showCelebration();
+            }
+        }
+
+        // Clear checking progression helper
+        function resetCurrentDay() {
+            // Confirm before reset
+            if(confirm(`Are you sure you want to reset all progress for ${selectedDay}?`)){
+                if (routineState[selectedDay]) {
+                    routineState[selectedDay].timeline = {};
+                    routineState[selectedDay].morning = {};
+                    saveStateToStorage();
+                    
+                    // Re-render
+                    renderTimeline();
+                    loadCheckboxes();
+                    updateProgress();
+                }
+            }
+        }
+
+        // Celebration Modal Logic
+        function showCelebration() {
+            const overlay = document.getElementById("success-overlay");
+            overlay.classList.remove("hidden");
+            // Soft zoom transition trigger
+            setTimeout(() => {
+                overlay.firstElementChild.classList.remove("scale-95");
+                overlay.firstElementChild.classList.add("scale-100");
+            }, 50);
+        }
+
+        function dismissCelebration() {
+            const overlay = document.getElementById("success-overlay");
+            overlay.firstElementChild.classList.remove("scale-100");
+            overlay.firstElementChild.classList.add("scale-95");
+            setTimeout(() => {
+                overlay.classList.add("hidden");
+            }, 150);
+        }
+    </script>
+
+</body>
+</html>
